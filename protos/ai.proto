@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package ai;
+
+// =====================
+//  REQUEST / RESPONSE
+// =====================
+
+// Unary RPC (sentiment analysis)
+message SentimentRequest {
+  string text = 1;
+}
+
+message SentimentResponse {
+  string label = 1;      // POSITIVE / NEGATIVE / NEUTRAL
+  float confidence = 2;  // 0.0 - 1.0
+}
+
+// Server Streaming (LLM token streaming)
+message GenerateRequest {
+  string prompt = 1;
+}
+
+message GenerateResponse {
+  string token = 1;
+}
+
+// Client Streaming (batch summarization)
+message SummarizeChunk {
+  string text_chunk = 1;
+}
+
+message SummarizeResponse {
+  string summary = 1;
+}
+
+// Bidirectional Streaming (chat)
+message ChatMessage {
+  string role = 1;   // user / assistant
+  string text = 2;
+}
+
+// =====================
+//  SERVICE DEFINITION
+// =====================
+
+service AIInference {
+
+  // 1. Unary RPC
+  rpc AnalyzeSentiment(SentimentRequest)
+      returns (SentimentResponse);
+
+  // 2. Server Streaming RPC
+  rpc GenerateText(GenerateRequest)
+      returns (stream GenerateResponse);
+
+  // 3. Client Streaming RPC
+  rpc Summarize(stream SummarizeChunk)
+      returns (SummarizeResponse);
+
+  // 4. Bidirectional Streaming RPC
+  rpc Chat(stream ChatMessage)
+      returns (stream ChatMessage);
+}
